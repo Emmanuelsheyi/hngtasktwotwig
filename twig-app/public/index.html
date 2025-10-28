@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TicketApp — Twig</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <!-- Twig.js runtime (client-side Twig) -->
+  <script src="https://unpkg.com/twig/twig.min.js"></script>
+</head>
+<body>
+  <div id="app" class="site-wrap">
+    <!-- header / nav -->
+    <header class="site-header">
+      <div class="container">
+        <div class="brand">TicketApp</div>
+        <nav class="nav">
+          <button class="nav-btn" data-link="#/">Home</button>
+          <button class="nav-btn" data-link="#/auth/login">Login</button>
+          <button class="nav-cta" data-link="#/auth/signup">Get Started</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container" id="main-content"></main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>&copy; <span id="year"></span> TicketApp — Built with Twig.js (client-side Twig)</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Templates (Twig syntax) -->
+  <script id="tpl-landing" type="text/x-twig-template">
+    <section class="hero">
+      <div class="hero-inner">
+        <h1>TicketApp — Manage issues with ease</h1>
+        <p class="lead">A lightweight multi-framework ticket manager — this is the Twig implementation.</p>
+        <div class="hero-actions">
+          <button class="btn primary" data-link="#/auth/signup">Get Started</button>
+          <button class="btn" data-link="#/auth/login">Login</button>
+        </div>
+      </div>
+      <div class="hero-decor">
+        <!-- decorative circles -->
+        <div class="circle c1"></div>
+        <div class="circle c2"></div>
+        <!-- wavy SVG -->
+        <svg class="wave" viewBox="0 0 1200 120" preserveAspectRatio="none">
+          <path d="M0,0 C300,100 900,0 1200,80 L1200,120 L0,120 Z" fill="#fff"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="card">Fast ticket CRUD</div>
+      <div class="card">Persistent sessions</div>
+      <div class="card">Simple auth simulation</div>
+      <div class="card">Responsive layout</div>
+    </section>
+  </script>
+
+  <script id="tpl-auth-login" type="text/x-twig-template">
+    <section class="auth">
+      <h2>Login</h2>
+      <form id="login-form" class="form">
+        <label>Username <input type="text" name="username" required /></label>
+        <label>Password <input type="password" name="password" required /></label>
+        <div class="form-row">
+          <button class="btn primary" type="submit">Login</button>
+          <button class="btn" type="button" data-link="#/">Cancel</button>
+        </div>
+      </form>
+    </section>
+  </script>
+
+  <script id="tpl-auth-signup" type="text/x-twig-template">
+    <section class="auth">
+      <h2>Sign up</h2>
+      <form id="signup-form" class="form">
+        <label>Username <input type="text" name="username" required /></label>
+        <label>Password <input type="password" name="password" required minlength="6" /></label>
+        <div class="form-row">
+          <button class="btn primary" type="submit">Create account</button>
+          <button class="btn" type="button" data-link="#/">Cancel</button>
+        </div>
+      </form>
+    </section>
+  </script>
+
+  <script id="tpl-dashboard" type="text/x-twig-template">
+    <section class="dashboard">
+      <div class="dashboard-header">
+        <h2>Dashboard</h2>
+        <div>
+          <button class="btn" id="logout">Logout</button>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat card">Total tickets<br><strong>{{ total }}</strong></div>
+        <div class="stat card">Open tickets<br><strong>{{ open }}</strong></div>
+        <div class="stat card">Resolved tickets<br><strong>{{ closed }}</strong></div>
+      </div>
+      <div class="dashboard-actions">
+        <button class="btn primary" data-link="#/tickets">Manage Tickets</button>
+      </div>
+    </section>
+  </script>
+
+  <script id="tpl-tickets" type="text/x-twig-template">
+    <section class="tickets">
+      <div class="tickets-header">
+        <h2>Tickets</h2>
+        <div>
+          <button class="btn" id="back-dashboard" data-link="#/dashboard">Back</button>
+          <button class="btn primary" id="new-ticket">New Ticket</button>
+        </div>
+      </div>
+
+      <div class="ticket-list">
+        {% for t in tickets %}
+        <article class="ticket card">
+          <div class="ticket-head">
+            <h3>{{ t.title }}</h3>
+            <span class="tag {{ t.status }}">{{ t.status|upper }}</span>
+          </div>
+          <p class="desc">{{ t.description }}</p>
+          <div class="ticket-actions">
+            <button class="btn" data-action="edit" data-id="{{ t.id }}">Edit</button>
+            <button class="btn danger" data-action="delete" data-id="{{ t.id }}">Delete</button>
+          </div>
+        </article>
+        {% else %}
+        <div class="card">No tickets yet — create one.</div>
+        {% endfor %}
+      </div>
+
+      <div id="ticket-form-modal" class="modal hidden">
+        <div class="modal-inner">
+          <h3 id="modal-title">New Ticket</h3>
+          <form id="ticket-form">
+            <label>Title <input name="title" required /></label>
+            <label>Description <textarea name="description"></textarea></label>
+            <label>Status
+              <select name="status" required>
+                <option value="open">open</option>
+                <option value="in_progress">in_progress</option>
+                <option value="closed">closed</option>
+              </select>
+            </label>
+            <div class="form-row">
+              <button class="btn primary" type="submit">Save</button>
+              <button class="btn" type="button" id="cancel-ticket">Cancel</button>
+            </div>
+            <input type="hidden" name="id" />
+          </form>
+        </div>
+      </div>
+    </section>
+  </script>
+
+  <!-- Toast container -->
+  <div id="toasts" aria-live="polite" class="toasts"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
